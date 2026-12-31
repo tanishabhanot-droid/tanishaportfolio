@@ -25,7 +25,10 @@ function ask(el){
   // Anything that leaves this page waits for a yes.
   const propose=(text,label,url,img)=>{const c=add(`<div class="ask">${text?`<p>${text}</p>`:''}${img?`<img class="thumb" src="images/${img}" alt="">`:''}<p style="margin-top:10px"><b>${label}?</b></p><div class="acts"><button class="btn" data-y>Yes, go ahead</button><button class="btn alt" data-n>Not now</button></div></div>`);
     c.addEventListener('click',e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if(!y&&!n)return;$('.acts',c).remove();c.insertAdjacentHTML('beforeend',`<p class="quiet" style="margin-top:8px">${y?'You said yes.':'Not opened.'}</p>`);if(n)add('<div class="msg">No problem. Nothing happened.</div>');else{const d=el.closest('dialog');if(d)d.close();if(/linkedin/.test(url))open(url,'_blank','noopener');else location.href=url}$('.say input',el).focus({preventScroll:true})})};
-  const answer=(p,t)=>{at=p;if(p.lock){at=null;add(`<div class="msg"><b>${p.n}</b><br>${p.about}<br><br>The full case study needs a password. Ask Tanisha for it.</div>`);propose('','Open the password page',p.href);return setChips(['Other projects','Show me AI work','Email Tanisha'])}const h=reply(p,t);
+  const answer=(p,t)=>{at=p;if(p.lock){at=null;let open=0;try{open=sessionStorage.getItem('pw-'+p.k)}catch(e){}
+    add(`<div class="msg"><b>${p.n}</b><br>${p.about}${open?'':'<br><br><span class="quiet">That’s all I can share here. The full case study is private.</span>'}</div>`);
+    if(open)propose('You’ve already unlocked this case study.','Open the case study',p.href);
+    return setChips(['Other projects','Show me AI work','Where do you work?'])}const h=reply(p,t);
     if(t=='proto')propose(h,own(p)?'Go to the prototype':'Open the prototype',p.href+'#prototype',p.img);
     else if(t=='about'&&!own(p)){add(`<div class="msg">${h}</div>`);propose('','Open the case study',p.href,p.img)}
     else add(`<div class="msg">${own(p)||t=='about'?'':`<span class="quiet">${p.n}</span><br>`}${h}</div>`,1);
